@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   ShoppingBag,
@@ -17,7 +16,9 @@ import {
   ZoomOut,
   RotateCcw,
   Star,
-  Send
+  Send,
+  Copy,
+  CheckCircle2
 } from "lucide-react";
 
 import { jsPDF } from "jspdf";
@@ -25,6 +26,10 @@ import { PRODUCTS as PRODUCT_DATA } from "./data/products.js";
 import "./App.css";
 
 const WHATSAPP = "522821129983"; // Número de WhatsApp de BEST MODA
+
+// Sustituye este texto por tu CLABE BBVA de 18 dígitos. No agregues espacios.
+const BBVA_BANK = "BBVA";
+const BBVA_CLABE = "4152314376777655";
 
 const PRODUCTS = Array.isArray(PRODUCT_DATA) ? PRODUCT_DATA : [];
 
@@ -94,7 +99,7 @@ export default function App() {
     references: ""
   });
 
-  const categories = ["Todos", "Hombre", "Mujer", "Pants Estilo Cargo", "Pijamas"];
+  const categories = ["Todos", "Hombre", "Mujer", "Unisex"];
 
   const filteredProducts = useMemo(() => {
     return PRODUCTS.filter((product) => {
@@ -265,6 +270,21 @@ export default function App() {
     );
   };
 
+  const copyBankAccount = async () => {
+    if (!/^\d{18}$/.test(BBVA_CLABE)) {
+      alert("Configura primero tu CLABE BBVA de 18 dígitos en src/App.jsx.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(BBVA_CLABE);
+      alert("CLABE BBVA copiada correctamente.");
+    } catch (error) {
+      console.error("No se pudo copiar la CLABE:", error);
+      alert("No se pudo copiar automáticamente. Puedes seleccionar la CLABE y copiarla manualmente.");
+    }
+  };
+
   const updateCustomer = (event) => {
     const { name, value } = event.target;
 
@@ -346,7 +366,13 @@ export default function App() {
     doc.setFontSize(14);
     doc.text(`TOTAL: ${money(total)}`, 145, y);
 
-    y += 15;
+    y += 10;
+    doc.setFontSize(10);
+    doc.text("Pago: Transferencia bancaria BBVA", 18, y);
+    doc.text("Estado: Pendiente de pago y verificación", 18, y + 7);
+    doc.text("Verifica el depósito antes de entregar el pedido.", 18, y + 14);
+
+    y += 25;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.text("BEST MODA - Perote", 18, y);
@@ -390,6 +416,9 @@ export default function App() {
       `Pedido: ${orderNumber}\n\n` +
       `${productLines}\n\n` +
       `TOTAL: ${money(total)}\n\n` +
+      `MÉTODO DE PAGO: Transferencia bancaria ${BBVA_BANK}\n` +
+      `CLABE: ${/^\d{18}$/.test(BBVA_CLABE) ? BBVA_CLABE : "Pendiente de configurar"}\n` +
+      `ESTADO: Pendiente de pago y verificación. Enviar comprobante por este WhatsApp.\n\n` +
       `DATOS DEL CLIENTE\n` +
       `Nombre: ${customer.name}\n` +
       `Teléfono: ${customer.phone}\n` +
@@ -425,7 +454,7 @@ export default function App() {
       `NOMBRE: ${reviewName.trim()}\n` +
       `CALIFICACIÓN: ${stars} (${reviewRating}/5)\n` +
       `OPINIÓN: ${reviewComment.trim()}\n\n` +
-      `Quiero que revisen mi opinion!!`;
+      `Solicito que revisen mi opinión. Entiendo que solamente será publicada si BEST MODA la aprueba.`;
 
     const whatsappURL =
       `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
@@ -534,7 +563,7 @@ export default function App() {
         <section className="catalog-section" id="catalogo">
           <div className="section-heading">
             <span className="eyebrow">NUESTRA SELECCIÓN</span>
-            <h2>DESCUBRE TU <span>ESTILO</span> SOLO <span>TÚ</span> PUEDES HACER <span>GRANDE</span> ESTO</h2>
+            <h2>DESCUBRE TU <span>ESTILO</span></h2>
             <p>Encuentra el chaleco ideal para cada ocasión.</p>
           </div>
 
@@ -600,7 +629,7 @@ export default function App() {
                     <strong>{money(product.price)}</strong>
 
                     <button onClick={() => openProduct(product)}>
-                      <h2>ELEGIR</h2><Plus size={16} />
+                      ELEGIR <Plus size={16} />
                     </button>
                   </div>
                 </div>
@@ -1139,6 +1168,40 @@ export default function App() {
                 rows="3"
               />
 
+              <section className="bbva-payment" aria-label="Datos para transferencia bancaria">
+                <div className="bbva-payment-header">
+                  <div className="bbva-payment-icon">BBVA</div>
+                  <div>
+                    <span className="eyebrow">PAGO POR TRANSFERENCIA</span>
+                    <h3>Transferencia bancaria</h3>
+                  </div>
+                </div>
+
+                <div className="bbva-payment-details">
+                  <span>Banco</span>
+                  <strong>{BBVA_BANK}</strong>
+                  <span>CLABE interbancaria</span>
+                  <strong className="bbva-clabe">
+                    {/^\d{18}$/.test(BBVA_CLABE)
+                      ? BBVA_CLABE.replace(/(\d{4})(\d{4})(\d{4})(\d{4})(\d{2})/, "$1 $2 $3 $4 $5")
+                      : "Configura tu CLABE de 18 dígitos"}
+                  </strong>
+                </div>
+
+                <button
+                  type="button"
+                  className="bbva-copy-button"
+                  onClick={copyBankAccount}
+                >
+                  <Copy size={16} /> COPIAR CLABE
+                </button>
+
+                <div className="bbva-payment-note">
+                  <CheckCircle2 size={17} />
+                  <p>Realiza la transferencia y envía tu comprobante por WhatsApp. Tu pedido se confirmará cuando BEST MODA verifique el depósito.</p>
+                </div>
+              </section>
+
               <div className="checkout-total">
                 <span>Total de tu pedido</span>
                 <strong>{money(total)}</strong>
@@ -1150,8 +1213,7 @@ export default function App() {
               </button>
 
               <small className="form-note">
-                Se descargará el comprobante PDF y se abrirá WhatsApp
-                con los detalles de tu pedido.
+                Se descargará el resumen PDF y se abrirá WhatsApp con los detalles del pedido y la información de pago. El pago queda pendiente hasta verificar el depósito.
               </small>
             </form>
           </div>

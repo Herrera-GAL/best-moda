@@ -1612,3 +1612,116 @@ footer a:not(.brand) {
   cursor: not-allowed;
   transform: none;
 }
+
+
+/* PAGO POR TRANSFERENCIA BBVA */
+.bbva-payment {
+  margin-top: 24px;
+  padding: 20px;
+  background: linear-gradient(145deg, #202020, #141414);
+  border: 1px solid rgba(201, 164, 92, .42);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+}
+
+.bbva-payment-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #39352d;
+}
+
+.bbva-payment-icon {
+  width: 54px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #073b8c;
+  border-radius: 5px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  font-size: 15px;
+}
+
+.bbva-payment-header h3 {
+  margin: 5px 0 0;
+  color: var(--white);
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.bbva-payment-details {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  padding: 17px 0 12px;
+}
+
+.bbva-payment-details span {
+  color: var(--gray);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.bbva-payment-details strong {
+  color: var(--gold-light);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+
+.bbva-payment-details .bbva-clabe {
+  font-size: 16px;
+  letter-spacing: 1px;
+  line-height: 1.6;
+}
+
+.bbva-copy-button {
+  width: 100%;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #17130c;
+  background: var(--gold);
+  border: 1px solid var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.bbva-copy-button:hover {
+  background: var(--gold-light);
+}
+
+.bbva-payment-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 12px;
+  background: rgba(185, 214, 154, .07);
+  border-left: 2px solid #9fbd7d;
+  color: #b9d69a;
+}
+
+.bbva-payment-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.bbva-payment-note p {
+  margin: 0;
+  color: #c9c6bd;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .bbva-payment { padding: 16px; }
+  .bbva-payment-details .bbva-clabe { font-size: 14px; }
+}
