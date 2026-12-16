@@ -80,9 +80,7 @@ export const PRODUCTS = [
   },
 
   stock: {
-    // Negro: { Unitalla: 2 },
     Gris: { Unitalla: 1 }
-    // Café: { Unitalla: 1 }
   },
   active: true
 },
