@@ -133,11 +133,26 @@ export default function App() {
       return;
     }
 
+    // Crea una entrada de historial para que el botón Atrás cierre el visor.
+    if (!lightbox.open && !window.history.state?.bestModaLightbox) {
+      window.history.pushState(
+        { ...(window.history.state || {}), bestModaLightbox: true },
+        "",
+        window.location.href
+      );
+    }
+
     setZoomed(false);
     setLightbox({ open: true, src, alt });
   };
 
   const closeLightbox = () => {
+    // Si el visor agregó una entrada, Atrás la elimina y popstate cierra el visor.
+    if (window.history.state?.bestModaLightbox) {
+      window.history.back();
+      return;
+    }
+
     setLightbox({ open: false, src: "", alt: "" });
     setZoomed(false);
   };
@@ -158,11 +173,19 @@ export default function App() {
       }
     };
 
+    // El botón Atrás del navegador cierra la imagen, no abandona la tienda.
+    const handlePopState = () => {
+      setLightbox({ open: false, src: "", alt: "" });
+      setZoomed(false);
+    };
+
     document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("popstate", handlePopState);
     document.body.style.overflow = "hidden";
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("popstate", handlePopState);
       document.body.style.overflow = "";
     };
   }, [lightbox.open]);
