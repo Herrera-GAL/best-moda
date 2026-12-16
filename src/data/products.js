@@ -70,13 +70,13 @@ export const PRODUCTS = [
   price: 130,
   image: "/imagenes/pants-cargo-negro.jpg",
 
-  colors: ["Negro", "Gris", "Café"],
+  colors: ["Gris"],
   sizes: ["Unitalla"],
 
   images: {
-    Negro: "/imagenes/pants-cargo-negro.jpg",
-    Gris: "/imagenes/pants-cargo-gris.jpg",
-    Café: "/imagenes/pants-cargo-café.jpg"
+    // Negro: "/imagenes/pants-cargo-negro.jpg",
+    Gris: "/imagenes/pants-cargo-gris.jpg"
+    // Café: "/imagenes/pants-cargo-café.jpg"
   },
 
   stock: {
