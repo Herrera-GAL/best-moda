@@ -46,6 +46,15 @@ const money = (value) =>
     currency: "MXN"
   }).format(Number(value) || 0);
 
+// Promoción: chalecos de Hombre y Mujer de $200 a $180 (10% de descuento).
+const getSalePrice = (product) => {
+  const isVestCategory = ["Hombre", "Mujer"].includes(product?.category);
+  const regularPrice = Number(product?.price) || 0;
+  return isVestCategory && regularPrice === 200 ? 180 : regularPrice;
+};
+
+const hasSale = (product) => getSalePrice(product) < (Number(product?.price) || 0);
+
 const getProductImage = (product, color) =>
   product?.images?.[color] || product?.image || "";
 
@@ -300,7 +309,7 @@ export default function App() {
           id: selectedProduct.id,
           name: selectedProduct.name,
           image: selectedImage,
-          price: Number(selectedProduct.price) || 0,
+          price: getSalePrice(selectedProduct),
           color: selectedColor,
           size: selectedSize,
           quantity
@@ -665,7 +674,15 @@ export default function App() {
                   </div>
 
                   <div className="product-bottom">
-                    <strong>{money(product.price)}</strong>
+                    <div className="product-pricing">
+                      {hasSale(product) && (
+                        <span className="original-price">{money(product.price)}</span>
+                      )}
+                      <strong className={hasSale(product) ? "sale-price" : ""}>
+                        {money(getSalePrice(product))}
+                      </strong>
+                      {hasSale(product) && <span className="discount-badge">10% OFF</span>}
+                    </div>
 
                     <button onClick={() => openProduct(product)}>
                       <h2>ELEGIR</h2><Plus size={16} />
@@ -876,9 +893,15 @@ export default function App() {
 
               <h2>{selectedProduct.name}</h2>
 
-              <strong className="modal-price">
-                {money(selectedProduct.price)}
-              </strong>
+              <div className="modal-pricing">
+                {hasSale(selectedProduct) && (
+                  <span className="original-price">{money(selectedProduct.price)}</span>
+                )}
+                <strong className={`modal-price ${hasSale(selectedProduct) ? "sale-price" : ""}`}>
+                  {money(getSalePrice(selectedProduct))}
+                </strong>
+                {hasSale(selectedProduct) && <span className="discount-badge">10% DE DESCUENTO</span>}
+              </div>
 
               <p>{selectedProduct.description}</p>
               <div className={selectedStock > 0 ? "variant-stock" : "variant-stock out-of-stock"}>
