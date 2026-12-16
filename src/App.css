@@ -1612,3 +1612,44 @@ footer a:not(.brand) {
   cursor: not-allowed;
   transform: none;
 }
+/* Categorías más grandes */
+.categories {
+  gap: 14px;
+}
+
+.categories .category {
+  min-width: 125px;
+  min-height: 52px;
+  padding: 14px 25px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+/* Precios de promoción */
+.product-pricing,
+.modal-pricing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.original-price {
+  color: #999;
+  text-decoration: line-through;
+  font-size: 14px;
+}
+
+.sale-price {
+  color: #c99b45;
+}
+
+.discount-badge {
+  background: #c99b45;
+  color: #111;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
