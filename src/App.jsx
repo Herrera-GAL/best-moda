@@ -235,6 +235,59 @@ export default function App() {
     setSelectedProduct(null);
   };
 
+  // Navegación del carrito y del último paso usando el botón Atrás del navegador.
+  const openCart = () => {
+    if (!window.history.state?.bestModaCart) {
+      window.history.pushState(
+        { ...(window.history.state || {}), bestModaCart: true, bestModaCheckout: false },
+        "",
+        window.location.href
+      );
+    }
+    setCartOpen(true);
+    setCheckoutOpen(false);
+  };
+
+  const closeCart = () => {
+    if (window.history.state?.bestModaCart) {
+      window.history.back();
+      return;
+    }
+    setCartOpen(false);
+  };
+
+  const openCheckout = () => {
+    if (!window.history.state?.bestModaCheckout) {
+      window.history.pushState(
+        { ...(window.history.state || {}), bestModaCart: true, bestModaCheckout: true },
+        "",
+        window.location.href
+      );
+    }
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  };
+
+  const closeCheckout = () => {
+    if (window.history.state?.bestModaCheckout) {
+      window.history.back();
+      return;
+    }
+    setCheckoutOpen(false);
+    setCartOpen(true);
+  };
+
+  useEffect(() => {
+    const syncOverlaysWithHistory = (event) => {
+      const state = event.state || {};
+      setCheckoutOpen(Boolean(state.bestModaCheckout));
+      setCartOpen(Boolean(state.bestModaCart) && !state.bestModaCheckout);
+    };
+
+    window.addEventListener("popstate", syncOverlaysWithHistory);
+    return () => window.removeEventListener("popstate", syncOverlaysWithHistory);
+  }, []);
+
   useEffect(() => {
     if (!selectedProduct) return;
 
@@ -317,8 +370,19 @@ export default function App() {
       ];
     });
 
-    closeProduct();
+    window.history.replaceState(
+      {
+        ...(window.history.state || {}),
+        bestModaProduct: false,
+        bestModaCart: true,
+        bestModaCheckout: false
+      },
+      "",
+      window.location.href
+    );
+    setSelectedProduct(null);
     setCartOpen(true);
+    setCheckoutOpen(false);
   };
 
   const changeQuantity = (key, amount) => {
@@ -544,7 +608,7 @@ export default function App() {
 
         <button
           className="cart-button"
-          onClick={() => setCartOpen(true)}
+          onClick={openCart}
           aria-label="Abrir carrito"
         >
           <ShoppingBag size={21} />
@@ -1061,7 +1125,7 @@ export default function App() {
       {cartOpen && (
         <div
           className="overlay cart-overlay"
-          onClick={() => setCartOpen(false)}
+          onClick={closeCart}
         >
           <aside
             className="cart-drawer"
@@ -1075,7 +1139,7 @@ export default function App() {
 
               <button
                 className="close-button"
-                onClick={() => setCartOpen(false)}
+                onClick={closeCart}
                 aria-label="Cerrar carrito"
               >
                 <X />
@@ -1091,7 +1155,7 @@ export default function App() {
 
                   <button
                     className="gold-button"
-                    onClick={() => setCartOpen(false)}
+                    onClick={closeCart}
                   >
                     VER CATÁLOGO
                   </button>
@@ -1148,10 +1212,7 @@ export default function App() {
 
                 <button
                   className="gold-button full-button"
-                  onClick={() => {
-                    setCartOpen(false);
-                    setCheckoutOpen(true);
-                  }}
+                  onClick={openCheckout}
                 >
                   CONTINUAR PEDIDO <ChevronRight size={18} />
                 </button>
@@ -1168,7 +1229,7 @@ export default function App() {
       {checkoutOpen && (
         <div
           className="overlay"
-          onClick={() => setCheckoutOpen(false)}
+          onClick={closeCheckout}
         >
           <div
             className="checkout-modal"
@@ -1176,7 +1237,7 @@ export default function App() {
           >
             <button
               className="close-button"
-              onClick={() => setCheckoutOpen(false)}
+              onClick={closeCheckout}
               aria-label="Cerrar"
             >
               <X />
