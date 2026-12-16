@@ -201,11 +201,56 @@ export default function App() {
       ? product.sizes
       : [];
 
+    // Agrega una entrada propia al historial para que Atrás cierre
+    // la selección del producto y mantenga al cliente en el catálogo.
+    if (!window.history.state?.bestModaProduct) {
+      window.history.pushState(
+        { ...(window.history.state || {}), bestModaProduct: true },
+        "",
+        window.location.href
+      );
+    }
+
     setSelectedProduct(product);
     setSelectedColor(colors[0] || "");
     setSelectedSize(sizes[0] || "");
     setQuantity(1);
   };
+
+  const closeProduct = () => {
+    if (window.history.state?.bestModaProduct) {
+      window.history.back();
+      return;
+    }
+
+    setSelectedProduct(null);
+  };
+
+  useEffect(() => {
+    if (!selectedProduct) return;
+
+    const handleProductPopState = (event) => {
+      // Si el estado anterior todavía contiene el producto, el Atrás
+      // corresponde al visor de imagen, no al selector del producto.
+      if (!event.state?.bestModaProduct) {
+        setSelectedProduct(null);
+      }
+    };
+
+    const handleProductKeyDown = (event) => {
+      if (event.key === "Escape" && !lightbox.open) {
+        closeProduct();
+      }
+    };
+
+    window.addEventListener("popstate", handleProductPopState);
+    document.addEventListener("keydown", handleProductKeyDown);
+
+    return () => {
+      window.removeEventListener("popstate", handleProductPopState);
+      document.removeEventListener("keydown", handleProductKeyDown);
+    };
+  }, [selectedProduct, lightbox.open]);
 
   const addToCart = () => {
     if (!selectedProduct || !selectedColor || !selectedSize) {
@@ -263,7 +308,7 @@ export default function App() {
       ];
     });
 
-    setSelectedProduct(null);
+    closeProduct();
     setCartOpen(true);
   };
 
@@ -788,7 +833,7 @@ export default function App() {
       {selectedProduct && (
         <div
           className="overlay"
-          onClick={() => setSelectedProduct(null)}
+          onClick={closeProduct}
         >
           <div
             className="product-modal"
@@ -796,7 +841,7 @@ export default function App() {
           >
             <button
               className="close-button"
-              onClick={() => setSelectedProduct(null)}
+              onClick={closeProduct}
               aria-label="Cerrar"
             >
               <X />
